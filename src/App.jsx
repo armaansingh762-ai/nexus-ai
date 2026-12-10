@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 
 import DatasetWorkspace from "./components/DatasetWorkspace";
@@ -20,9 +20,51 @@ import {
   Zap,
 } from "lucide-react";
 
+import { useCardTilt } from "./useCardTilt";
+
 import "./App.css";
 
+// three.js is heavy, so the 3D core is code-split and preloaded once the
+// page is idle: it's ready long before anyone finishes picking a CSV.
+const loadAnalysisCore3D = () =>
+  import("./components/AnalysisCore3D");
+const AnalysisCore3D = lazy(loadAnalysisCore3D);
+const ParticleBackground3D = lazy(() =>
+  import("./components/ParticleBackground3D")
+);
+
+const prefersReducedMotion = () =>
+  typeof window !== "undefined" &&
+  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+const supportsWebGL = () => {
+  try {
+    const canvas = document.createElement("canvas");
+    return Boolean(
+      canvas.getContext("webgl2") || canvas.getContext("webgl")
+    );
+  } catch {
+    return false;
+  }
+};
+
 function App() {
+  useCardTilt();
+
+  const [use3DCore] = useState(
+    () => !prefersReducedMotion() && supportsWebGL()
+  );
+
+  useEffect(() => {
+    if (!use3DCore) return;
+    const idle =
+      window.requestIdleCallback ||
+      ((cb) => setTimeout(cb, 1200));
+    idle(() => {
+      loadAnalysisCore3D();
+    });
+  }, [use3DCore]);
+
   // ==========================================
   // DATASET STATE
   // ==========================================
@@ -267,8 +309,47 @@ function App() {
   // RENDER
   // ==========================================
 
+  // Static CSS core: used without WebGL / with reduced motion, and while
+  // the 3D core's chunk loads.
+  const cssCore = (
+    <div className="nexus-analysis-core">
+      <motion.div
+        className="analysis-orbit orbit-one"
+        animate={{ rotate: 360 }}
+        transition={{ duration: 5, repeat: Infinity, ease: "linear" }}
+      />
+
+      <motion.div
+        className="analysis-orbit orbit-two"
+        animate={{ rotate: -360 }}
+        transition={{ duration: 3.5, repeat: Infinity, ease: "linear" }}
+      />
+
+      <motion.div
+        className="analysis-core-ring"
+        animate={{
+          scale: [1, 1.08, 1],
+          boxShadow: [
+            "0 0 30px rgba(139,92,246,0.25)",
+            "0 0 70px rgba(139,92,246,0.55)",
+            "0 0 30px rgba(139,92,246,0.25)",
+          ],
+        }}
+        transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
+      >
+        <Sparkles size={32} />
+      </motion.div>
+    </div>
+  );
+
   return (
     <main className="nexus-app">
+      {use3DCore && (
+        <Suspense fallback={null}>
+          <ParticleBackground3D />
+        </Suspense>
+      )}
+
 
       {/* ======================================
           BACKGROUND
@@ -394,56 +475,13 @@ function App() {
                   CORE
               ================================== */}
 
-              <div className="nexus-analysis-core">
-
-                <motion.div
-                  className="analysis-orbit orbit-one"
-                  animate={{
-                    rotate: 360,
-                  }}
-                  transition={{
-                    duration: 5,
-                    repeat: Infinity,
-                    ease: "linear",
-                  }}
-                />
-
-                <motion.div
-                  className="analysis-orbit orbit-two"
-                  animate={{
-                    rotate: -360,
-                  }}
-                  transition={{
-                    duration: 3.5,
-                    repeat: Infinity,
-                    ease: "linear",
-                  }}
-                />
-
-                <motion.div
-                  className="analysis-core-ring"
-                  animate={{
-                    scale: [
-                      1,
-                      1.08,
-                      1,
-                    ],
-                    boxShadow: [
-                      "0 0 30px rgba(139,92,246,0.25)",
-                      "0 0 70px rgba(139,92,246,0.55)",
-                      "0 0 30px rgba(139,92,246,0.25)",
-                    ],
-                  }}
-                  transition={{
-                    duration: 1.8,
-                    repeat: Infinity,
-                    ease: "easeInOut",
-                  }}
-                >
-                  <Sparkles size={32} />
-                </motion.div>
-
-              </div>
+              {use3DCore ? (
+                <Suspense fallback={cssCore}>
+                  <AnalysisCore3D stage={analysisStage} />
+                </Suspense>
+              ) : (
+                cssCore
+              )}
 
               {/* ==================================
                   ANALYSIS TITLE
@@ -1023,12 +1061,15 @@ function App() {
                   opacity: 0,
                   y: 25,
                   scale: 0.96,
+                  rotateX: -28,
+                  transformPerspective: 900,
                 },
 
                 visible: {
                   opacity: 1,
                   y: 0,
                   scale: 1,
+                  rotateX: 0,
 
                   transition: {
                     duration: 0.45,
@@ -1058,12 +1099,15 @@ function App() {
                   opacity: 0,
                   y: 25,
                   scale: 0.96,
+                  rotateX: -28,
+                  transformPerspective: 900,
                 },
 
                 visible: {
                   opacity: 1,
                   y: 0,
                   scale: 1,
+                  rotateX: 0,
 
                   transition: {
                     duration: 0.45,
@@ -1093,12 +1137,15 @@ function App() {
                   opacity: 0,
                   y: 25,
                   scale: 0.96,
+                  rotateX: -28,
+                  transformPerspective: 900,
                 },
 
                 visible: {
                   opacity: 1,
                   y: 0,
                   scale: 1,
+                  rotateX: 0,
 
                   transition: {
                     duration: 0.45,
@@ -1128,12 +1175,15 @@ function App() {
                   opacity: 0,
                   y: 25,
                   scale: 0.96,
+                  rotateX: -28,
+                  transformPerspective: 900,
                 },
 
                 visible: {
                   opacity: 1,
                   y: 0,
                   scale: 1,
+                  rotateX: 0,
 
                   transition: {
                     duration: 0.45,
@@ -1163,12 +1213,15 @@ function App() {
                   opacity: 0,
                   y: 25,
                   scale: 0.96,
+                  rotateX: -28,
+                  transformPerspective: 900,
                 },
 
                 visible: {
                   opacity: 1,
                   y: 0,
                   scale: 1,
+                  rotateX: 0,
 
                   transition: {
                     duration: 0.45,
@@ -1458,11 +1511,14 @@ function App() {
                     opacity: 0,
                     y: 25,
                     scale: 0.97,
+                    rotateX: -24,
+                    transformPerspective: 900,
                   }}
                   whileInView={{
                     opacity: 1,
                     y: 0,
                     scale: 1,
+                    rotateX: 0,
                   }}
                   viewport={{
                     once: true,

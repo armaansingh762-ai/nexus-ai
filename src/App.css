@@ -8066,3 +8066,114 @@ body {
   }
 
 }
+
+/* =========================================================
+   NEXUS 3D — CARD TILT + GLARE
+   Tilt itself is set inline (CSS `rotate`) by useCardTilt.
+========================================================= */
+
+.metric-card,
+.structure-card,
+.pattern-card,
+.business-insight-card,
+.summary-item,
+.premium-signal-card,
+.report-health-card {
+  position: relative;
+  will-change: rotate;
+}
+
+.metric-card::after,
+.structure-card::after,
+.pattern-card::after,
+.business-insight-card::after,
+.summary-item::after,
+.premium-signal-card::after,
+.report-health-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+
+  background: radial-gradient(
+    circle at var(--glare-x, 50%) var(--glare-y, 50%),
+    rgba(196, 181, 253, 0.14),
+    rgba(139, 92, 246, 0.05) 32%,
+    transparent 62%
+  );
+
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+.is-tilting::after {
+  opacity: 1;
+}
+
+
+/* =========================================================
+   NEXUS 3D — ANALYSIS CORE
+========================================================= */
+
+.analysis-core-3d {
+  width: 156px;
+  height: 156px;
+  margin: -14px auto 9px;
+  pointer-events: none;
+}
+
+.analysis-core-3d canvas {
+  display: block;
+}
+
+@media (max-width: 520px) {
+  .analysis-core-3d {
+    width: 128px;
+    height: 128px;
+  }
+}
+
+
+/* =========================================================
+   NEXUS 3D — PARTICLE BACKGROUND
+   Fixed WebGL layer behind all content. `isolation` lets the
+   z-index:-1 layer sit above the app background but below
+   every section, without touching their stacking.
+========================================================= */
+
+.nexus-app {
+  isolation: isolate;
+}
+
+.nexus-particle-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+/* wrapper opacity is driven per-frame by scroll; the canvas
+   itself fades in once WebGL is up */
+.nexus-particle-bg canvas {
+  display: block;
+  opacity: 0;
+  transition: opacity 1.8s ease;
+}
+
+.nexus-particle-bg.is-ready canvas {
+  opacity: 1;
+}
+
+/* keeps the edges dark and the content area readable */
+.nexus-particle-vignette {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(
+      ellipse 70% 60% at 50% 42%,
+      transparent 0%,
+      rgba(7, 7, 11, 0.35) 70%,
+      rgba(7, 7, 11, 0.85) 100%
+    );
+}

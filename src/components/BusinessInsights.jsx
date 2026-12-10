@@ -548,10 +548,13 @@ function BusinessInsights({
                 initial={{
                   opacity: 0,
                   y: 24,
+                  rotateX: -22,
+                  transformPerspective: 900,
                 }}
                 whileInView={{
                   opacity: 1,
                   y: 0,
+                  rotateX: 0,
                 }}
                 viewport={{
                   once: true,
