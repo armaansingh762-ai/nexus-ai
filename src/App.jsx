@@ -9,9 +9,11 @@ import DataCharts from "./components/DataCharts";
 import ExecutiveOverview from "./components/ExecutiveOverview";
 import AskYourData from "./components/AskYourData";
 import AnalyticsExplorer from "./components/AnalyticsExplorer";
+import WhatYouMissed from "./components/WhatYouMissed";
 
 import { analyzeDataset } from "./datasetAnalyzer";
 import { detectPatterns } from "./patternDetector";
+import { findMissedInsights } from "./insightEngine";
 
 import {
   ArrowUpRight,
@@ -105,6 +107,9 @@ function App() {
 
   const [patterns, setPatterns] = useState([]);
 
+  // "What you missed" engine results
+  const [missed, setMissed] = useState(null);
+
   // ==========================================
   // SWITCH ACTIVE DATASET
   // ==========================================
@@ -143,6 +148,13 @@ function App() {
 
     setPatterns(
       detectedPatterns
+    );
+
+    setMissed(
+      findMissedInsights(
+        selectedDataset,
+        results
+      )
     );
 
     console.log(
@@ -249,6 +261,13 @@ function App() {
 
     setPatterns(
       detectedPatterns
+    );
+
+    setMissed(
+      findMissedInsights(
+        activeDataset,
+        results
+      )
     );
 
     // ==========================================
@@ -961,6 +980,10 @@ function App() {
             patterns={patterns}
           />
         )}
+
+      {analysis && missed && (
+        <WhatYouMissed result={missed} />
+      )}
 
       {/* ======================================
           DATASET INTELLIGENCE

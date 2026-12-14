@@ -10,6 +10,8 @@ export const TILT_SELECTOR = [
   ".summary-item",
   ".premium-signal-card",
   ".report-health-card",
+  // Findings tilt only while their proof table is closed.
+  ".missed-card:not(.is-proof-open)",
 ].join(",");
 
 const MAX_TILT_DEG = 7;
